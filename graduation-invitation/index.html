@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="royal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دعوة حفل تخرج</title>
+  
+  <!-- Meta for Social Sharing -->
+  <meta name="description" content="يسعدنا ويشرفنا حضوركم لمشاركتنا فرحة التخرج والنجاح">
+  <meta property="og:title" content="دعوة حفل تخرج">
+  <meta property="og:description" content="يسعدنا ويشرفنا حضوركم لمشاركتنا فرحة التخرج والنجاح">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="دعوة حفل تخرج">
+  <meta name="twitter:description" content="يسعدنا ويشرفنا حضوركم لمشاركتنا فرحة التخرج والنجاح">
+
+  <!-- Google Fonts: Amiri, Tajawal, Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="selection:bg-amber-500 selection:text-black">
+
+  <!-- Particle canvas for confetti and falling graduation caps -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- HTML5 Audio Element for custom audio playback -->
+  <audio id="custom-audio-player" loop preload="auto"></audio>
+
+  <!-- =========================================================================
+       1. INTERACTIVE ENVELOPE MODAL (تجربة فتح الظرف الملكي)
+       ========================================================================= -->
+  <div id="envelope-modal">
+    <div class="envelope-wrapper text-center px-4 max-w-md w-full">
+      <!-- Glow effect behind envelope -->
+      <div class="light-orb bg-amber-500/20 w-72 h-72 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+      
+      <div class="envelope mx-auto p-8 rounded-2xl bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950 border border-amber-400/40 shadow-2xl relative">
+        <div class="islamic-corner-tr"></div>
+        <div class="islamic-corner-tl"></div>
+        <div class="islamic-corner-br"></div>
+        <div class="islamic-corner-bl"></div>
+
+        <div class="my-4">
+          <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-400 cap-icon-anim mb-3">
+            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+          </div>
+          <h2 class="font-amiri text-2xl md:text-3xl text-gold-gradient font-bold mt-2">دعوة حفل تخرج</h2>
+          <p class="text-slate-400 text-sm mt-1">وصلتك بطاقة دعوة خاصة</p>
+        </div>
+
+        <div class="my-8 flex justify-center">
+          <!-- Wax Seal Button -->
+          <button id="wax-seal-trigger" class="wax-seal-btn" title="انقر لفض الختم وفتح الدعوة">
+            <i data-lucide="graduation-cap" class="w-7 h-7 text-amber-200"></i>
+            <span class="text-[11px] font-bold tracking-wider mt-1 text-amber-200">افتح الدعوة</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-amber-300/80 inline-flex items-center gap-1.5 justify-center">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>انقر على الختم الشمعي للاطلاع على تفاصيل الدعوة</span>
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       FLOATING CONTROLS (الموسيقى فقط)
+       ========================================================================= -->
+  <!-- Audio Toggle -->
+  <div class="audio-controller" id="audio-controller-btn" title="تشغيل / كتم الصوت الاحتفالي">
+    <div class="audio-eq-bars">
+      <div class="audio-eq-bar"></div>
+      <div class="audio-eq-bar"></div>
+      <div class="audio-eq-bar"></div>
+    </div>
+    <span class="text-xs font-bold text-amber-300" id="audio-btn-text">تشغيل الموسيقى</span>
+  </div>
+
+  <!-- =========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================= -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 py-8 md:py-16 space-y-12">
+
+    <!-- HERO / INVITATION CARD -->
+    <section class="invitation-card p-6 md:p-12 text-center relative overflow-hidden">
+      <!-- Islamic Corner Ornaments -->
+      <div class="islamic-corner-tr"></div>
+      <div class="islamic-corner-tl"></div>
+      <div class="islamic-corner-br"></div>
+      <div class="islamic-corner-bl"></div>
+
+      <!-- Top Quranic Verse / Bismillah (Secret trigger to open customizer on click) -->
+      <div class="space-y-2 mb-4">
+        <p id="bismillah-trigger" class="font-amiri text-lg md:text-xl text-amber-300/90 cursor-pointer select-none transition-colors duration-300 hover:text-amber-100" title="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ">
+          بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        </p>
+        <p class="font-amiri text-xl md:text-2xl text-slate-200 italic">
+          ﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾
+        </p>
+      </div>
+
+      <!-- Personalized Guest Dedication Banner (Shown if customized for a guest) -->
+      <div id="guest-dedication-banner" class="hidden mb-4 inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 via-amber-400/20 to-amber-500/20 border border-amber-400/40 text-amber-200 text-sm font-bold shadow-lg animate-pulse">
+        <i data-lucide="crown" class="w-4 h-4 text-amber-300"></i>
+        <span>دعوة خاصة ومميزة إلى:</span>
+        <span id="text-guest-name" class="text-white font-extrabold underline decoration-amber-400"></span>
+      </div>
+
+      <div class="ornament-divider">
+        <div class="ornament-line"></div>
+        <span class="inline-flex items-center gap-2 text-amber-400">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </span>
+        <div class="ornament-line"></div>
+      </div>
+
+      <!-- Batch Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs md:text-sm font-semibold mb-4">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span id="text-batch">دفعة 2026</span>
+        <span>•</span>
+        <span class="gender-graduate-term">الخريج</span>
+      </div>
+
+      <!-- Invitation Formal Prefix -->
+      <p class="text-slate-300 text-base md:text-lg mb-2">
+        يتشرف <span class="gender-graduate-term font-bold text-amber-300">الخريج</span> و<span class="gender-invite-term">يسره ويسعده</span> دعوتكم لحضور حفل تخرجه
+      </p>
+
+      <!-- Graduate Name -->
+      <h1 id="text-graduate-name" class="font-amiri text-3xl sm:text-4xl md:text-6xl font-bold gold-shimmer-text tracking-wide my-4 py-1">
+        محمد صديق محمد حامد
+      </h1>
+
+      <!-- Degree & University -->
+      <div class="space-y-1.5 my-4">
+        <p id="text-degree" class="text-xl md:text-3xl font-bold text-amber-200">
+          بكالوريوس تقانة المعلومات
+        </p>
+        <p class="text-slate-300 text-base md:text-lg font-semibold">
+          <span id="text-university">كلية المجد للعلوم الطبية والتكنولوجيا</span>
+        </p>
+      </div>
+
+      <div class="ornament-divider">
+        <div class="ornament-line"></div>
+        <span class="inline-flex items-center gap-1 text-amber-400">
+          <i data-lucide="sparkles" class="w-3 h-3"></i>
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <i data-lucide="sparkles" class="w-3 h-3"></i>
+        </span>
+        <div class="ornament-line"></div>
+      </div>
+
+      <!-- Invitation Letter -->
+      <div class="max-w-2xl mx-auto my-6 p-6 rounded-2xl bg-slate-900/60 border border-amber-400/20 backdrop-blur-sm">
+        <p id="text-invitation-body" class="text-slate-200 text-base md:text-lg leading-relaxed font-tajawal">
+          بكل فخر واعتزاز، وبمشاعر تفيض فرحاً وامتناناً لله عز وجل، يسرني ويسعدني أن أدعوكم لمشاركتي فرحة إنجاز مسيرتي العلمية وتتويج سنين الجد والاجتهاد بحفل تخرجي، فحضوركم تشريفٌ وتتويجٌ لفرحتي.
+        </p>
+      </div>
+
+      <!-- Parent Tribute (وفاء الوالدين) -->
+      <div class="max-w-2xl mx-auto p-4 rounded-xl bg-amber-500/5 border border-amber-400/20 text-amber-100/90 text-sm italic">
+        <span class="text-amber-400 font-bold inline-flex items-center gap-1.5 mb-1">
+          <i data-lucide="heart" class="w-4 h-4 text-amber-400 fill-amber-400/20"></i>
+          <span>وقفة وفاء وامتنان:</span>
+        </span>
+        <span id="text-parent-tribute" class="block mt-1">
+          "إلى من كانا لي نوراً في دربي وسنداً في رحلتي.. أمي الحبيبة وأبي الغالي، ثمرة هذا النجاح إهداءٌ لقلبيكما الطاهرين."
+        </span>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="mt-8 flex flex-wrap justify-center gap-3 md:gap-4">
+        <a href="#location-section" class="btn-gold">
+          <i data-lucide="map-pin" class="w-5 h-5"></i>
+          <span>موقع ومكان الحفل</span>
+        </a>
+        <button id="btn-share-invitation-hero" class="btn-outline-gold">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>مشاركة الدعوة</span>
+        </button>
+        <button id="btn-throw-caps" class="btn-outline-gold bg-slate-900/80">
+          <i data-lucide="party-popper" class="w-4 h-4 text-amber-400"></i>
+          <span>مؤثرات الاحتفال</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         2. COUNTDOWN TIMER & CALENDAR
+         ========================================================================= -->
+    <section class="invitation-card p-6 md:p-8 text-center space-y-6">
+      <div class="flex items-center justify-center gap-2 text-amber-400">
+        <i data-lucide="clock" class="w-5 h-5"></i>
+        <h3 class="font-cairo font-bold text-xl md:text-2xl text-white">العداد التنازلي لموعد الحفل</h3>
+      </div>
+
+      <!-- Countdown Numbers Grid -->
+      <div class="grid grid-cols-4 gap-2 md:gap-4 max-w-lg mx-auto">
+        <!-- Days -->
+        <div class="countdown-box rounded-2xl p-3 md:p-4 text-center">
+          <div id="cd-days" class="text-2xl md:text-4xl font-black text-amber-300 font-mono">00</div>
+          <div class="text-[11px] md:text-xs text-slate-400 mt-1 font-semibold">أيام</div>
+        </div>
+        <!-- Hours -->
+        <div class="countdown-box rounded-2xl p-3 md:p-4 text-center">
+          <div id="cd-hours" class="text-2xl md:text-4xl font-black text-amber-300 font-mono">00</div>
+          <div class="text-[11px] md:text-xs text-slate-400 mt-1 font-semibold">ساعات</div>
+        </div>
+        <!-- Minutes -->
+        <div class="countdown-box rounded-2xl p-3 md:p-4 text-center">
+          <div id="cd-minutes" class="text-2xl md:text-4xl font-black text-amber-300 font-mono">00</div>
+          <div class="text-[11px] md:text-xs text-slate-400 mt-1 font-semibold">دقائق</div>
+        </div>
+        <!-- Seconds -->
+        <div class="countdown-box rounded-2xl p-3 md:p-4 text-center">
+          <div id="cd-seconds" class="text-2xl md:text-4xl font-black text-amber-400 font-mono">00</div>
+          <div class="text-[11px] md:text-xs text-slate-400 mt-1 font-semibold">ثوانٍ</div>
+        </div>
+      </div>
+
+      <!-- Hijri Date & Ceremony Time Highlight -->
+      <div class="flex flex-wrap justify-center items-center gap-3 text-sm text-slate-300">
+        <span class="inline-flex items-center gap-1.5 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-lg">
+          <i data-lucide="calendar" class="w-4 h-4 text-amber-400"></i>
+          <span id="text-hijri-date">24 ربيع الأول 1448 هـ</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-lg">
+          <i data-lucide="clock-4" class="w-4 h-4 text-amber-400"></i>
+          <span id="text-ceremony-time">الساعة 07:30 مساءً</span>
+        </span>
+      </div>
+
+      <!-- Add to Calendar Buttons -->
+      <div class="pt-2 flex flex-wrap justify-center gap-3">
+        <button id="btn-add-google-cal" class="btn-outline-gold text-xs md:text-sm py-2 px-4">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>إضافة لتقويم Google</span>
+        </button>
+        <button id="btn-add-ical" class="btn-outline-gold text-xs md:text-sm py-2 px-4">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>حفظ في تقويم Apple (iCal)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         3. EVENT AGENDA & TIMELINE (برنامج ومسيرة الحفل)
+         ========================================================================= -->
+    <section class="invitation-card p-6 md:p-10 space-y-8">
+      <div class="text-center space-y-2">
+        <span class="text-amber-400 text-sm font-bold tracking-wider">الجدول الزمني</span>
+        <h3 class="font-cairo font-bold text-2xl md:text-3xl text-white">برنامج ومسيرة الحفل</h3>
+      </div>
+
+      <!-- Timeline Items Container (Dynamically rendered by Customizer) -->
+      <div id="timeline-items-container" class="max-w-xl mx-auto space-y-6">
+        <!-- Rendered by Customizer.renderTimelineDOM -->
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. VENUE & LOCATION (الموقع الجغرافي وخريطة القاعة)
+         ========================================================================= -->
+    <section id="location-section" class="invitation-card p-6 md:p-10 space-y-6">
+      <div class="text-center space-y-2">
+        <span class="text-amber-400 text-sm font-bold tracking-wider">المكان والوصول</span>
+        <h3 class="font-cairo font-bold text-2xl md:text-3xl text-white">موقع حفل التخرج</h3>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 items-center">
+        <!-- Location details -->
+        <div class="space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="building-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400 block">اسم القاعة</span>
+              <h4 id="text-venue-name" class="text-xl font-bold text-white">قاعة الكاسح</h4>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400 block">المدينة والعنوان</span>
+              <h4 id="text-venue-city" class="text-base font-semibold text-slate-200">ودمدني - شارع سنار</h4>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-3">
+            <a href="https://maps.app.goo.gl/Gg4i9vueKETm9Tih7" target="_blank" class="link-google-maps btn-gold text-sm py-2.5 px-5">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+              <span>فتح في خرائط Google</span>
+            </a>
+            <button id="btn-copy-address" class="btn-outline-gold text-sm py-2.5 px-4">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>نسخ العنوان</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Map Preview Card -->
+        <div class="relative h-60 rounded-2xl overflow-hidden border border-amber-400/30 shadow-lg bg-slate-900 flex items-center justify-center group">
+          <div class="absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-105 transition duration-500" style="background-image: radial-gradient(#d4af37 1px, transparent 1px), radial-gradient(#d4af37 1px, #0f172a 1px); background-size: 20px 20px;"></div>
+          <div class="relative text-center p-6 space-y-3 z-10">
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 animate-bounce">
+              <i data-lucide="map-pinned" class="w-7 h-7"></i>
+            </div>
+            <p id="text-venue-full" class="text-sm font-bold text-white">قاعة الكاسح - ودمدني شارع سنار</p>
+            <a href="https://maps.app.goo.gl/Gg4i9vueKETm9Tih7" target="_blank" class="link-google-maps inline-flex items-center gap-1.5 text-xs bg-amber-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-full hover:bg-amber-300 transition">
+              <span>عرض الخريطة التفاعلية</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         5. GUESTBOOK & WISHES (سجل التهاني والمباركات التفاعلي)
+         ========================================================================= -->
+    <section class="invitation-card p-6 md:p-10 space-y-6">
+      <div class="text-center space-y-2">
+        <span class="text-amber-400 text-sm font-bold tracking-wider">مشاعر وتبريكات</span>
+        <h3 class="font-cairo font-bold text-2xl md:text-3xl text-white">حائط التهاني والمباركات</h3>
+        <p class="text-slate-400 text-sm">شارك الخريج بكلمة تذكارية طيبة تبقى في ذاكرته</p>
+      </div>
+
+      <!-- Add Wish Box -->
+      <form id="guestbook-form" class="max-w-xl mx-auto space-y-4 p-5 rounded-2xl bg-slate-900/60 border border-amber-400/20">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input type="text" id="wish-name" required placeholder="اسمك الكريم" class="form-input text-sm">
+          <!-- Icon choices for guestbook -->
+          <div class="flex items-center justify-between gap-1 bg-slate-950/80 px-2.5 py-1.5 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 ml-1">الأيقونة:</span>
+            <button type="button" class="guestbook-icon-choice p-1.5 rounded-lg ring-2 ring-amber-400 bg-amber-500/20 text-amber-300 transition" data-icon="graduation-cap" title="تخرج">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            </button>
+            <button type="button" class="guestbook-icon-choice p-1.5 rounded-lg text-slate-400 hover:text-amber-300 transition" data-icon="award" title="وسام وتميز">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </button>
+            <button type="button" class="guestbook-icon-choice p-1.5 rounded-lg text-slate-400 hover:text-amber-300 transition" data-icon="sparkles" title="تألق">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </button>
+            <button type="button" class="guestbook-icon-choice p-1.5 rounded-lg text-slate-400 hover:text-amber-300 transition" data-icon="heart" title="محبة ووفاء">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+            </button>
+            <button type="button" class="guestbook-icon-choice p-1.5 rounded-lg text-slate-400 hover:text-amber-300 transition" data-icon="crown" title="فخر واعتزاز">
+              <i data-lucide="crown" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <textarea id="wish-message" required rows="2" placeholder="اكتب عبارة تهنئة ودعاء بالتوفيق..." class="form-input text-sm resize-none"></textarea>
+
+        <button type="submit" class="btn-gold w-full py-2.5 text-sm">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>نشر التهنئة على الحائط</span>
+        </button>
+      </form>
+
+      <!-- Wishes List Container (Empty by default) -->
+      <div id="guestbook-cards-container" class="grid sm:grid-cols-2 gap-4 pt-4">
+        <!-- Dynamically rendered by rsvp.js -->
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         6. MEMORIES GALLERY (معرض الذكريات والصور)
+         ========================================================================= -->
+    <section class="invitation-card p-6 md:p-10 space-y-6">
+      <div class="text-center space-y-2">
+        <span class="text-amber-400 text-sm font-bold tracking-wider">محطات مضيئة</span>
+        <h3 class="font-cairo font-bold text-2xl md:text-3xl text-white">معرض اللحظات والذكريات</h3>
+        <p class="text-slate-400 text-sm">سنين من العطاء والإصرار تُتوج اليوم بفرحة النجاح</p>
+      </div>
+
+      <!-- Gallery Grid Container (Renders real uploaded photos or placeholders) -->
+      <div id="gallery-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <!-- Dynamically rendered by Customizer from config.gallery -->
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         7. FOOTER & SHARE
+         ========================================================================= -->
+    <footer class="text-center space-y-6 pt-6 pb-12">
+      <div class="flex justify-center gap-3">
+        <button id="btn-share-invitation" class="btn-gold text-sm py-2.5 px-6">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>مشاركة بطاقة الدعوة للضيوف</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <p class="font-amiri text-lg text-amber-300">﴿ وَآخِرُ دَعْوَاهُمْ أَنِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴾</p>
+        <p class="text-xs text-slate-500">تم التصميم بكل فخامة للاحتفاء بمسيرة النجاح والتفوق</p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================================
+       CUSTOMIZER MODAL (لوحة التحكم والتخصيص وتعديل المواعيد والفقرات والموسيقى)
+       ========================================================================= -->
+  <div id="customizer-modal" class="hidden fixed inset-0 z-[10005] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 space-y-6 text-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+        <div class="flex items-center gap-2 text-amber-400">
+          <i data-lucide="sliders-horizontal" class="w-6 h-6"></i>
+          <h3 class="font-bold text-xl">لوحة تخصيص الدعوة والموسيقى والفقرات</h3>
+        </div>
+        <button id="close-customizer-btn" class="text-slate-400 hover:text-white text-2xl font-bold">✕</button>
+      </div>
+
+      <!-- Cloud Database Live Status Indicator -->
+      <div id="firebase-status-banner" class="flex items-center justify-between p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-300">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="font-bold">قاعدة بيانات Firebase السحابية:</span>
+          <span id="firebase-status-text" class="text-emerald-200 font-mono text-[11px]">متصلة وجاهزة للحفظ السحابي</span>
+        </div>
+        <button type="button" id="btn-test-db-connection" class="text-[11px] bg-emerald-800/60 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg border border-emerald-400/30 transition flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+          <span>اختبار الاتصال</span>
+        </button>
+      </div>
+
+      <!-- DYNAMIC SHARE LINK GENERATOR BOX (توليد رابط فريد لكل دعوة) -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-amber-500/15 via-slate-800 to-amber-500/15 border border-amber-400/40 space-y-3">
+        <div class="flex items-center gap-2 text-amber-300 font-bold text-sm">
+          <i data-lucide="link-2" class="w-4 h-4 text-amber-400"></i>
+          <span>توليد رابط مخصص لهذه الدعوة (Unique Share Link)</span>
+        </div>
+        <p class="text-xs text-slate-300">
+          أي تعديل تقوم به هنا يُنشئ لك رابطاً فريداً يحمل تفاصيل هذه الدعوة بدقة عند إرساله للضيوف:
+        </p>
+
+        <!-- Optional Guest Name for personalized invite -->
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">تخصيص الدعوة باسم ضيف معين (اختياري)</label>
+          <input type="text" id="cust-guest-name" placeholder="مثال: سعادة الأستاذ / أحمد علي (أو اتركه فارغاً للدعوة العامة)" class="form-input text-xs">
+        </div>
+
+        <div class="space-y-2">
+          <input type="text" id="generated-share-link-input" readonly class="form-input text-xs font-mono text-amber-200 bg-slate-950/80 border-slate-700 select-all" dir="ltr">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-copy-generated-link" class="btn-gold text-xs py-2 px-4 flex-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>نسخ الرابط المخصص</span>
+            </button>
+            <button type="button" id="btn-share-whatsapp-custom" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 px-4 rounded-xl transition flex items-center justify-center gap-1.5 flex-1">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>إرسال عبر واتساب</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">نوع الدعوة (الجنس)</label>
+          <select id="cust-gender" class="form-input text-sm">
+            <option value="male">خريج (مذكر)</option>
+            <option value="female">خريجة (مؤنث)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">طابع الألوان (الثيم)</label>
+          <select id="cust-theme" class="form-input text-sm">
+            <option value="royal">كحلي ملكي داكن مع ذهبي (Royal Navy & Gold)</option>
+            <option value="emerald">أخضر زمردي فاخر مع ذهبي (Emerald & Gold)</option>
+            <option value="burgundy">عنابي كلاسيكي مع ذهبي (Burgundy & Gold)</option>
+            <option value="midnight">أسود منتصف الليل الملكي (Midnight Black)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">اسم الخريج / الخريجة</label>
+          <input type="text" id="cust-name" class="form-input text-sm" value="محمد صديق محمد حامد">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">الدرجة والتخصص</label>
+          <input type="text" id="cust-degree" class="form-input text-sm" value="بكالوريوس تقانة المعلومات">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">الكلية / الجامعة</label>
+          <input type="text" id="cust-university" class="form-input text-sm" value="كلية المجد للعلوم الطبية والتكنولوجيا">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">الدفعة</label>
+          <input type="text" id="cust-batch" class="form-input text-sm" value="دفعة 2026">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">تاريخ ووقت الحفل (للعداد التنازلي)</label>
+          <input type="datetime-local" id="cust-date" class="form-input text-sm" dir="ltr">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">التاريخ الهجري المكتوب</label>
+          <input type="text" id="cust-hijri" class="form-input text-sm" value="24 ربيع الأول 1448 هـ">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">توقيت بدء الحفل المكتوب</label>
+          <input type="text" id="cust-ceremony-time" class="form-input text-sm" value="الساعة 07:30 مساءً" placeholder="مثال: الساعة 07:30 مساءً">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">اسم القاعة</label>
+          <input type="text" id="cust-venue" class="form-input text-sm" value="قاعة الكاسح">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">المدينة / العنوان</label>
+          <input type="text" id="cust-city" class="form-input text-sm" value="ودمدني - شارع سنار">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">رابط خرائط جوجل (Google Maps URL)</label>
+          <input type="url" id="cust-maps" class="form-input text-sm" dir="ltr" value="https://maps.app.goo.gl/Gg4i9vueKETm9Tih7">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">نص الدعوة الرئيسي</label>
+          <textarea id="cust-invitation" rows="3" class="form-input text-sm">بكل فخر واعتزاز، وبمشاعر تفيض فرحاً وامتناناً لله عز وجل، يسرني ويسعدني أن أدعوكم لمشاركتي فرحة إنجاز مسيرتي العلمية وتتويج سنين الجد والاجتهاد بحفل تخرجي، فحضوركم تشريفٌ وتتويجٌ لفرحتي.</textarea>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-300 mb-1">رسالة إهداء الوالدين</label>
+          <textarea id="cust-tribute" rows="2" class="form-input text-sm">"إلى من كانا لي نوراً في دربي وسنداً في رحلتي.. أمي الحبيبة وأبي الغالي، ثمرة هذا النجاح إهداءٌ لقلبيكما الطاهرين."</textarea>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           MUSIC & AUDIO CUSTOMIZATION (تخصيص الموسيقى والنغمات الصوتية)
+           ========================================================================= -->
+      <div class="border-t border-slate-700 pt-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-amber-400">
+            <i data-lucide="music" class="w-5 h-5"></i>
+            <h4 class="font-bold text-base">تخصيص الموسيقى والخلفية الصوتية</h4>
+          </div>
+          <button type="button" id="btn-preview-music" class="btn-outline-gold text-xs py-1.5 px-3">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>تجربة استماع النغمة</span>
+          </button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">نوع الموسيقى / النغمة</label>
+            <select id="cust-music-type" class="form-input text-sm">
+              <option value="synth_royal">🎼 اللحن الملكي السيمفوني (افتراضي)</option>
+              <option value="synth_peaceful">🎹 عزف بيانو هادئ وناعم (Peaceful Piano)</option>
+              <option value="synth_celebrate">🎺 إيقاع احتفالي بهيج وتتويج (Celebration Fanfare)</option>
+              <option value="custom_file">📁 رفع ملف صوتي / أنشودة من جهازي (MP3 / WAV)</option>
+              <option value="custom_url">🔗 رابط ملف صوتي مباشر (Direct MP3 URL)</option>
+              <option value="none">🔇 صامت (بدون موسيقى)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+              <span>مستوى الصوت الافتراضي</span>
+              <span id="cust-volume-label" class="font-mono text-amber-300 font-bold">70%</span>
+            </div>
+            <input type="range" id="cust-music-volume" min="0.1" max="1" step="0.05" value="0.7" class="w-full accent-amber-400 mt-2">
+          </div>
+
+          <!-- File Upload Container (Visible when custom_file selected) -->
+          <div id="cust-music-file-container" class="hidden sm:col-span-2 p-3.5 rounded-xl bg-slate-800/80 border border-slate-700 space-y-2">
+            <label class="block text-xs text-slate-300">رفع ملف صوتي خاص من جهازك (MP3 أو WAV أو M4A):</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="btn-outline-gold text-xs py-2 px-4 cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>اختر ملف صوتي من جهازك</span>
+                <input type="file" id="cust-music-file" accept="audio/*" class="sr-only">
+              </label>
+              <div id="cust-audio-file-indicator" class="hidden text-xs text-emerald-400 flex items-center gap-1">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>تم حفظ الملف الصوتي بنجاح</span>
+              </div>
+              <button type="button" id="btn-remove-audio-file" class="hidden text-xs text-rose-400 hover:text-rose-300 underline">
+                إزالة الملف الصوتي
+              </button>
+            </div>
+          </div>
+
+          <!-- URL Input Container (Visible when custom_url selected) -->
+          <div id="cust-music-url-container" class="hidden sm:col-span-2">
+            <label class="block text-xs text-slate-300 mb-1">رابط الملف الصوتي المباشر (Direct Audio URL - HTTPS):</label>
+            <input type="url" id="cust-music-url" placeholder="https://example.com/audio.mp3" class="form-input text-xs font-mono" dir="ltr">
+          </div>
+
+          <div class="sm:col-span-2 flex items-center gap-2 pt-1">
+            <input type="checkbox" id="cust-music-autoplay" checked class="w-4 h-4 accent-amber-400 rounded">
+            <label for="cust-music-autoplay" class="text-xs text-slate-300 cursor-pointer">تشغيل الموسيقى تلقائياً عند فض الختم الشمعي لفتح الدعوة</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           TIMELINE & AGENDA MANAGEMENT (إدارة مواعيد وفقرات برنامج الحفل)
+           ========================================================================= -->
+      <div class="border-t border-slate-700 pt-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-amber-400">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+            <h4 class="font-bold text-base">إدارة فقرات ومواعيد برنامج الحفل</h4>
+          </div>
+          <button type="button" id="btn-add-timeline-item" class="btn-outline-gold text-xs py-1.5 px-3">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>إضافة فقرة جديدة</span>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">يمكنك تعديل أوقات وعناوين الفقرات، أو حذف وإضافة فقرات جديدة كما ترغب:</p>
+
+        <!-- Dynamic Timeline Rows Container -->
+        <div id="customizer-timeline-list" class="space-y-3">
+          <!-- Rendered by Customizer.renderModalTimelineInputs -->
+        </div>
+      </div>
+
+      <!-- =========================================================================
+           GALLERY PHOTOS MANAGEMENT (إدارة ورفع صور المعرض)
+           ========================================================================= -->
+      <div class="border-t border-slate-700 pt-5 space-y-4">
+        <div class="flex items-center gap-2 text-amber-400">
+          <i data-lucide="image-plus" class="w-5 h-5"></i>
+          <h4 class="font-bold text-base">إدارة ورفع صور معرض الذكريات (3 صور)</h4>
+        </div>
+        <p class="text-xs text-slate-400">يمكنك رفع صور من جهازك أو هاتفك لكل بطاقة من بطاقات المعرض:</p>
+
+        <div class="p-3 bg-amber-500/10 border border-amber-400/30 rounded-xl text-xs text-amber-200 leading-relaxed">
+          💡 <strong>لظهور الصور لجميع المستلمين عند مشاركة الرابط:</strong> ضع رابط الصورة المباشر (من موقع مثل <a href="https://imgbb.com" target="_blank" class="underline text-white font-bold">ImgBB</a> أو رابط مباشر، أو ضع صورك داخل مجلد <code class="bg-black/40 px-1 rounded">images/photo1.jpg</code> في المشروع).
+        </div>
+
+        <div class="space-y-4">
+          <!-- Photo Slot 1 -->
+          <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">الصورة الأولى (1)</span>
+              <button type="button" id="btn-remove-photo-0" class="hidden text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>إزالة الصورة</span>
+              </button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <input type="text" id="cust-photo-title-0" placeholder="عنوان الصورة (مثلاً: بداية الرحلة)" class="form-input text-xs">
+              <input type="text" id="cust-photo-sub-0" placeholder="الوصف المصغر" class="form-input text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">رابط الصورة المباشر على الإنترنت (يظهر في الرابط المشارك للجميع):</label>
+              <input type="url" id="cust-photo-url-0" placeholder="https://i.ibb.co/example.jpg أو images/photo1.jpg" class="form-input text-xs font-mono" dir="ltr">
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <label class="btn-outline-gold text-xs py-1.5 px-3 cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>أو ارفع صورة من جهازك</span>
+                <input type="file" id="cust-photo-file-0" accept="image/*" class="sr-only">
+              </label>
+              <div id="cust-photo-preview-box-0" class="hidden flex items-center gap-2">
+                <img id="cust-photo-preview-0" class="w-8 h-8 rounded-lg object-cover border border-amber-400">
+                <span class="text-[11px] text-emerald-400">تم تحديد الصورة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Slot 2 -->
+          <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">الصورة الثانية (2)</span>
+              <button type="button" id="btn-remove-photo-1" class="hidden text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>إزالة الصورة</span>
+              </button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <input type="text" id="cust-photo-title-1" placeholder="عنوان الصورة (مثلاً: تقانة المعلومات)" class="form-input text-xs">
+              <input type="text" id="cust-photo-sub-1" placeholder="الوصف المصغر" class="form-input text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">رابط الصورة المباشر على الإنترنت (يظهر في الرابط المشارك للجميع):</label>
+              <input type="url" id="cust-photo-url-1" placeholder="https://i.ibb.co/example.jpg أو images/photo2.jpg" class="form-input text-xs font-mono" dir="ltr">
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <label class="btn-outline-gold text-xs py-1.5 px-3 cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>أو ارفع صورة من جهازك</span>
+                <input type="file" id="cust-photo-file-1" accept="image/*" class="sr-only">
+              </label>
+              <div id="cust-photo-preview-box-1" class="hidden flex items-center gap-2">
+                <img id="cust-photo-preview-1" class="w-8 h-8 rounded-lg object-cover border border-amber-400">
+                <span class="text-[11px] text-emerald-400">تم تحديد الصورة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Slot 3 -->
+          <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">الصورة الثالثة (3)</span>
+              <button type="button" id="btn-remove-photo-2" class="hidden text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>إزالة الصورة</span>
+              </button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <input type="text" id="cust-photo-title-2" placeholder="عنوان الصورة (مثلاً: يوم التتويج)" class="form-input text-xs">
+              <input type="text" id="cust-photo-sub-2" placeholder="الوصف المصغر" class="form-input text-xs">
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">رابط الصورة المباشر على الإنترنت (يظهر في الرابط المشارك للجميع):</label>
+              <input type="url" id="cust-photo-url-2" placeholder="https://i.ibb.co/example.jpg أو images/photo3.jpg" class="form-input text-xs font-mono" dir="ltr">
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <label class="btn-outline-gold text-xs py-1.5 px-3 cursor-pointer inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>أو ارفع صورة من جهازك</span>
+                <input type="file" id="cust-photo-file-2" accept="image/*" class="sr-only">
+              </label>
+              <div id="cust-photo-preview-box-2" class="hidden flex items-center gap-2">
+                <img id="cust-photo-preview-2" class="w-8 h-8 rounded-lg object-cover border border-amber-400">
+                <span class="text-[11px] text-emerald-400">تم تحديد الصورة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-slate-700">
+        <button id="reset-customizer-btn" class="text-xs text-rose-400 hover:text-rose-300 underline">
+          استعادة البيانات الأصلية
+        </button>
+        <button id="save-customizer-btn" class="btn-gold text-sm py-2 px-6">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>حفظ وتطبيق التغييرات</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       GALLERY LIGHTBOX MODAL
+       ========================================================================= -->
+  <div id="gallery-lightbox">
+    <div class="max-w-3xl w-full p-4 text-center space-y-4">
+      <div class="flex justify-end">
+        <button id="lightbox-close" class="text-slate-400 hover:text-white text-3xl font-bold bg-slate-900/80 px-3 py-1 rounded-full border border-slate-700">✕</button>
+      </div>
+      <div class="p-4 md:p-6 rounded-2xl bg-slate-900/95 border border-amber-400/40 text-center space-y-4 shadow-2xl">
+        <img id="lightbox-image" src="" alt="صورة تذكارية" class="max-h-[70vh] w-auto max-w-full rounded-xl mx-auto border border-amber-400/40 object-contain shadow-2xl">
+        <div id="lightbox-placeholder" class="hidden py-8 space-y-3">
+          <div class="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-400/40 flex items-center justify-center text-amber-400 mx-auto">
+            <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+          </div>
+          <p class="text-sm text-slate-300">لحظة لا تُنسى في درب العلم والتميز والنجاح المستحق</p>
+        </div>
+        <h4 id="lightbox-caption" class="text-lg md:text-xl font-bold text-amber-300"></h4>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Cloud SDKs (Firestore & Storage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+
+  <!-- Application Scripts -->
+  <script src="js/confetti.js"></script>
+  <script src="js/customizer.js"></script>
+  <script src="js/rsvp.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Initialize Lucide icons
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

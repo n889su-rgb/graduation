@@ -1,0 +1,12 @@
+{
+  "name": "graduation-invitation",
+  "version": "1.0.0",
+  "description": "Luxury Graduation Invitation Website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["graduation", "invitation"],
+  "author": "Mohamed",
+  "license": "MIT"
+}
